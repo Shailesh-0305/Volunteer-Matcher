@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- HERO -->
+<div class="hero-section">
+    <div class="hero-content">
+        <div class="hero-badge">&#10024; AI-Powered Volunteer Matching</div>
+        <h1>Every Hour You Give <span class="highlight">Changes a Life</span></h1>
+        <p>We connect passionate volunteers with organizations that need them most &mdash; powered by smart matching that finds your perfect cause.</p>
+
+        <div class="user-type-selector">
+            <h3>Join the movement as...</h3>
+            <div class="user-type-cards">
+                <div class="user-type-card">
+                    <div class="user-icon">&#127891;</div>
+                    <h4>Volunteer</h4>
+                    <p>Find meaningful causes that match your passion and skills</p>
+                    <a href="{{ url_for('volunteer_login') }}" class="btn btn-primary">Login</a>
+                    <a href="{{ url_for('volunteer_register') }}" class="btn btn-secondary">Register</a>
+                </div>
+                <div class="user-type-card">
+                    <div class="user-icon">&#127970;</div>
+                    <h4>Organization</h4>
+                    <p>Reach dedicated volunteers and amplify your impact</p>
+                    <a href="{{ url_for('org_login') }}" class="btn btn-primary">Login</a>
+                    <a href="{{ url_for('org_register') }}" class="btn btn-secondary">Register</a>
+                </div>
+            </div>
+            <p style="margin-top: 1.5rem; font-size: 0.85rem; color: rgba(255,255,255,0.45);">Are you an admin? <a href="{{ url_for('admin_login') }}" style="color: rgba(255,255,255,0.7); text-decoration: underline;">Login here</a></p>
+        </div>
+    </div>
+</div>
+
+<!-- FLOATING CHATBOT -->
+<div class="chatbot-trigger" onclick="openChatbot()">
+    <span class="chatbot-icon">&#128172;</span>
+    <span class="chatbot-text">AI Mentor</span>
+</div>
+
+<!-- THE STORY -->
+<div class="story-section reveal">
+    <span class="section-label">Our Story</span>
+    <h2>Millions want to help. Many don't know where to start.</h2>
+    <p class="story-text">
+        Every day, students and professionals look for ways to give back &mdash; but finding the right opportunity feels overwhelming. 
+        Meanwhile, organizations struggle to find reliable volunteers. VolunMatch was built to bridge that gap, 
+        using thoughtful technology to turn good intentions into real-world impact.
+    </p>
+</div>
+
+<!-- HOW IT WORKS -->
+<div class="features-section reveal">
+    <h2>Your Journey in 4 Simple Steps</h2>
+    <p class="section-subtitle">From sign-up to making a real difference, we guide you every step of the way.</p>
+    <div class="features-grid">
+        <div class="feature-card">
+            <span class="feature-step">1</span>
+            <div class="feature-icon">&#128100;</div>
+            <h3>Create Your Profile</h3>
+            <p>Share your interests, skills, and how much time you can give</p>
+        </div>
+        <div class="feature-card">
+            <span class="feature-step">2</span>
+            <div class="feature-icon">&#129302;</div>
+            <h3>AI Finds Your Match</h3>
+            <p>Our algorithm recommends opportunities tailored just for you</p>
+        </div>
+        <div class="feature-card">
+            <span class="feature-step">3</span>
+            <div class="feature-icon">&#127919;</div>
+            <h3>Take Action</h3>
+            <p>Apply with one click and connect with organizations instantly</p>
+        </div>
+        <div class="feature-card">
+            <span class="feature-step">4</span>
+            <div class="feature-icon">&#127942;</div>
+            <h3>Grow Your Impact</h3>
+            <p>Track hours, earn badges, and watch your community impact grow</p>
+        </div>
+    </div>
+</div>
+
+<!-- IMPACT STATS -->
+<div class="stats-section">
+    <h2 class="reveal">The Impact So Far</h2>
+    <p class="section-subtitle reveal">Real numbers from a growing community of changemakers.</p>
+    <div class="stats-grid reveal">
+        <div class="stat-card">
+            <h3 class="counter" data-target="1200">0</h3>
+            <p>Active Volunteers</p>
+        </div>
+        <div class="stat-card">
+            <h3 class="counter" data-target="350">0</h3>
+            <p>Verified Organizations</p>
+        </div>
+        <div class="stat-card">
+            <h3 class="counter" data-target="5000">0</h3>
+            <p>Hours Volunteered</p>
+        </div>
+        <div class="stat-card">
+            <h3 class="counter" data-target="92">0</h3>
+            <p>Match Success Rate</p>
+        </div>
+    </div>
+</div>
+
+<!-- CTA -->
+<div class="cta-section reveal">
+    <h2>Ready to Make a Difference?</h2>
+    <p>It takes less than a minute to get started. Your community is waiting.</p>
+    <div class="cta-buttons">
+        <a href="{{ url_for('volunteer_register') }}" class="btn btn-primary">Start Volunteering</a>
+        <a href="{{ url_for('org_register') }}" class="btn btn-outline">Register Organization</a>
+    </div>
+</div>
+
+<script>
+function openChatbot() {
+    window.location.href = "{{ url_for('chatbot') }}";
+}
+</script>
+{% endblock %}

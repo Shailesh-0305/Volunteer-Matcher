@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="chatbot-page">
+    <div class="chatbot-container">
+        <div class="chatbot-header">
+            <div class="chatbot-title">
+                <span class="bot-avatar">🤖</span>
+                <div>
+                    <h2>AI Volunteer Mentor</h2>
+                    <p class="status">Online • Powered by AI</p>
+                </div>
+            </div>
+            <div class="chat-header-actions">
+                <button class="clear-chat-btn" onclick="clearChat()" title="Clear conversation">🗑️</button>
+                <button class="close-chat" onclick="window.history.back()">✕</button>
+            </div>
+        </div>
+
+        <div class="chatbot-messages" id="chatMessages">
+            <div class="message bot-message">
+                <div class="message-avatar">🤖</div>
+                <div class="message-content">
+                    <p>👋 Hi! I'm your <strong>AI Volunteer Mentor</strong>. I can:</p>
+                    <ul>
+                        <li>🔍 <strong>Search</strong> volunteer opportunities for you</li>
+                        <li>📝 <strong>Apply</strong> to opportunities on your behalf</li>
+                        <li>📊 <strong>Show</strong> your dashboard stats and progress</li>
+                        <li>💬 <strong>Answer</strong> any volunteering questions</li>
+                    </ul>
+                    <p>Try: <em>"Find me teaching opportunities"</em> or <em>"Apply to opportunity 1"</em></p>
+                </div>
+            </div>
+        </div>
+
+        <div class="chatbot-input">
+            <input type="text" id="userInput" placeholder="Ask me anything or tell me what to do..." onkeypress="handleKeyPress(event)">
+            <button onclick="sendMessage()" class="send-btn" id="sendBtn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+            </button>
+        </div>
+
+        <div class="quick-questions">
+            <button class="quick-btn" onclick="askQuestion('Show me all opportunities')">🔍 Browse Opportunities</button>
+            <button class="quick-btn" onclick="askQuestion('Show my applications')">📋 My Applications</button>
+            <button class="quick-btn" onclick="askQuestion('Show my dashboard stats')">📊 My Dashboard</button>
+            <button class="quick-btn" onclick="askQuestion('How do I start volunteering?')">🚀 Getting Started</button>
+        </div>
+    </div>
+</div>
+
+<script>
+let isProcessing = false;
+
+function sendMessage() {
+    if (isProcessing) return;
+    const input = document.getElementById('userInput');
+    const message = input.value.trim();
+    if (!message) return;
+
+    addMessage(message, 'user');
+    input.value = '';
+    isProcessing = true;
+    document.getElementById('sendBtn').disabled = true;
+    showTyping();
+
+    fetch('/api/chat', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({message: message})
+    })
+    .then(r => r.json())
+    .then(data => {
+        hideTyping();
+        isProcessing = false;
+        document.getElementById('sendBtn').disabled = false;
+
+        if (data.response) {
+            addMessage(data.response, 'bot');
+        }
+        if (data.opportunities && data.opportunities.length > 0) {
+            addOpportunityCards(data.opportunities);
+        }
+        if (data.actions && data.actions.length > 0) {
+            addActionResults(data.actions);
+        }
+    })
+    .catch(() => {
+        hideTyping();
+        isProcessing = false;
+        document.getElementById('sendBtn').disabled = false;
+        addMessage('Sorry, something went wrong. Please try again.', 'bot');
+    });
+}
+
+function addMessage(text, sender) {
+    const container = document.getElementById('chatMessages');
+    const div = document.createElement('div');
+    div.className = 'message ' + sender + '-message';
+    const avatar = sender === 'bot' ? '🤖' : '👤';
+    const content = sender === 'bot' ? formatMarkdown(text) : '<p>' + escapeHtml(text) + '</p>';
+    div.innerHTML = '<div class="message-avatar">' + avatar + '</div><div class="message-content">' + content + '</div>';
+    container.appendChild(div);
+    container.scrollTop = container.scrollHeight;
+}
+
+function addOpportunityCards(opportunities) {
+    const container = document.getElementById('chatMessages');
+    const wrapper = document.createElement('div');
+    wrapper.className = 'opp-cards-container';
+
+    let html = '<div class="opp-cards">';
+    for (const opp of opportunities) {
+        const skills = Array.isArray(opp.skills) ? opp.skills : [];
+        const skillsHtml = skills.map(s => '<span class="skill-chip">' + escapeHtml(s) + '</span>').join('');
+        html += '<div class="opp-card-chat">'
+            + '<div class="opp-card-header"><span class="opp-category-tag">' + escapeHtml(opp.category) + '</span><span class="opp-id">#' + opp.id + '</span></div>'
+            + '<h4>' + escapeHtml(opp.title) + '</h4>'
+            + '<p class="opp-org">' + escapeHtml(opp.organization) + '</p>'
+            + '<div class="opp-meta"><span>📍 ' + escapeHtml(opp.location) + '</span><span>⏱️ ' + escapeHtml(opp.duration) + '</span></div>'
+            + (skillsHtml ? '<div class="opp-skills">' + skillsHtml + '</div>' : '')
+            + '<p class="opp-impact">🌟 ' + escapeHtml(opp.impact) + '</p>'
+            + '<button class="apply-btn-chat" onclick="askQuestion(\'Apply to opportunity ' + opp.id + '\')">Apply Now</button>'
+            + '</div>';
+    }
+    html += '</div>';
+    wrapper.innerHTML = html;
+    container.appendChild(wrapper);
+    container.scrollTop = container.scrollHeight;
+}
+
+function addActionResults(actions) {
+    const container = document.getElementById('chatMessages');
+    const wrapper = document.createElement('div');
+    wrapper.className = 'message bot-message';
+    let html = '<div class="message-avatar">🤖</div><div class="message-content"><div class="action-results">';
+    for (const action of actions) {
+        const icon = action.status === 'success' ? '✅' : (action.status === 'already_applied' ? '⚠️' : '❌');
+        const cls = action.status === 'success' ? 'action-success' : (action.status === 'already_applied' ? 'action-warning' : 'action-error');
+        html += '<div class="action-result ' + cls + '">' + icon + ' ' + escapeHtml(action.message) + '</div>';
+    }
+    html += '</div></div>';
+    wrapper.innerHTML = html;
+    container.appendChild(wrapper);
+    container.scrollTop = container.scrollHeight;
+}
+
+function formatMarkdown(text) {
+    let html = escapeHtml(text);
+    html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+    html = html.replace(/\*(.*?)\*/g, '<em>$1</em>');
+    // Convert list items
+    html = html.replace(/^[-•]\s+(.+)$/gm, '<li>$1</li>');
+    html = html.replace(/^\d+\.\s+(.+)$/gm, '<li>$1</li>');
+    // Wrap consecutive <li> elements with <ul>
+    html = html.replace(/(<li>.*?<\/li>)(\n<li>.*?<\/li>)*/g, function(match) {
+        return '<ul>' + match + '</ul>';
+    });
+    html = html.replace(/\n\n/g, '</p><p>');
+    html = html.replace(/\n/g, '<br>');
+    if (!html.startsWith('<')) html = '<p>' + html;
+    if (!html.endsWith('>')) html = html + '</p>';
+    return html;
+}
+
+function escapeHtml(text) {
+    const d = document.createElement('div');
+    d.textContent = text;
+    return d.innerHTML;
+}
+
+function showTyping() {
+    const container = document.getElementById('chatMessages');
+    const div = document.createElement('div');
+    div.className = 'message bot-message typing-indicator';
+    div.id = 'typingIndicator';
+    div.innerHTML = '<div class="message-avatar">🤖</div><div class="message-content"><div class="typing-dots"><span></span><span></span><span></span></div></div>';
+    container.appendChild(div);
+    container.scrollTop = container.scrollHeight;
+}
+
+function hideTyping() {
+    const el = document.getElementById('typingIndicator');
+    if (el) el.remove();
+}
+
+function askQuestion(question) {
+    document.getElementById('userInput').value = question;
+    sendMessage();
+}
+
+function clearChat() {
+    fetch('/api/chat/clear', {method: 'POST', headers: {'Content-Type': 'application/json'}}).then(() => {
+        document.getElementById('chatMessages').innerHTML =
+            '<div class="message bot-message"><div class="message-avatar">🤖</div>'
+            + '<div class="message-content"><p>Chat cleared! How can I help you?</p></div></div>';
+    });
+}
+
+function handleKeyPress(event) {
+    if (event.key === 'Enter') sendMessage();
+}
+</script>
+{% endblock %}

@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="register-section">
+    <div class="register-container">
+        <div class="auth-icon">&#128203;</div>
+        <h1>Register Your Organization</h1>
+        <p class="subtitle">Join our platform and connect with passionate volunteers who care</p>
+        
+        <form method="POST" enctype="multipart/form-data" class="register-form">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="org_name">Organization Name *</label>
+                    <input type="text" id="org_name" name="org_name" required placeholder="e.g., Green Earth Foundation">
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Official Email *</label>
+                    <input type="email" id="email" name="email" required placeholder="contact@organization.org">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="password">Password *</label>
+                    <input type="password" id="password" name="password" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">Contact Phone *</label>
+                    <input type="tel" id="phone" name="phone" required placeholder="+91 98765 43210">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="org_type">Organization Type *</label>
+                <select id="org_type" name="org_type" required>
+                    <option value="">Select Type</option>
+                    <option value="NGO">Non-Governmental Organization (NGO)</option>
+                    <option value="NPO">Non-Profit Organization (NPO)</option>
+                    <option value="Trust">Public Charitable Trust</option>
+                    <option value="Society">Registered Society</option>
+                    <option value="Foundation">Foundation</option>
+                    <option value="Government">Government Body</option>
+                    <option value="Educational">Educational Institution</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="registration_number">Registration Number *</label>
+                <input type="text" id="registration_number" name="registration_number" required placeholder="NGO/Trust Registration Number">
+                <small>Enter your official registration number issued by government authorities</small>
+            </div>
+
+            <div class="form-group">
+                <label for="address">Complete Address *</label>
+                <textarea id="address" name="address" rows="3" required placeholder="Street, City, State, PIN"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="website">Website (Optional)</label>
+                <input type="url" id="website" name="website" placeholder="https://www.yourorganization.org">
+            </div>
+
+            <div class="form-group">
+                <label for="description">Organization Description *</label>
+                <textarea id="description" name="description" rows="4" required placeholder="Briefly describe your organization's mission, activities, and impact..."></textarea>
+            </div>
+
+            <div class="form-group verification-upload">
+                <label for="verification_doc">Verification Document * 📎</label>
+                <p class="upload-instructions">
+                    <strong>Please upload ONE of the following:</strong><br>
+                    • NGO/Trust Registration Certificate<br>
+                    • 12A/80G Certificate (for tax-exempt organizations)<br>
+                    • FCRA Certificate (if applicable)<br>
+                    • Official letter from government department<br>
+                    <em>Accepted formats: PDF, JPG, PNG (Max 5MB)</em>
+                </p>
+                <input type="file" id="verification_doc" name="verification_doc" required accept=".pdf,.jpg,.jpeg,.png">
+            </div>
+
+            <div class="form-group">
+                <label class="checkbox-label">
+                    <input type="checkbox" required>
+                    I certify that all information provided is accurate and I have the authority to represent this organization
+                </label>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-large">Submit for Verification</button>
+            
+            <p class="login-link">Already registered? <a href="{{ url_for('org_login') }}">Login here</a></p>
+        </form>
+    </div>
+</div>
+{% endblock %}

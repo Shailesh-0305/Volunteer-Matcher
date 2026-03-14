@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}{{ 'Add' if action == 'add' else 'Edit' }} Volunteer — Admin{% endblock %}
+
+{% block content %}
+<div class="dashboard-section" style="max-width:680px; margin:0 auto;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem;">
+        <h1>{{ '&#10133; Add Volunteer' if action == 'add' else '&#9998; Edit Volunteer' }}</h1>
+        <a href="{{ url_for('admin_volunteers') }}" class="btn">&larr; Back</a>
+    </div>
+
+    <div class="recent-activity">
+        <form method="POST" class="login-form" style="gap:1.2rem;">
+            <div class="form-group">
+                <label>Full Name *</label>
+                <input type="text" name="name" required
+                       value="{{ volunteer.name if volunteer else '' }}"
+                       placeholder="Full name">
+            </div>
+            <div class="form-group">
+                <label>Email Address *</label>
+                <input type="email" name="email" required
+                       value="{{ volunteer.email if volunteer else '' }}"
+                       placeholder="email@example.com">
+            </div>
+            <div class="form-group">
+                <label>Password {% if action == 'edit' %}<span style="color:var(--text-muted); font-weight:400;">(leave blank to keep current)</span>{% else %}*{% endif %}</label>
+                <input type="password" name="password" {% if action == 'add' %}required{% endif %}
+                       placeholder="{{ 'Leave blank to keep unchanged' if action == 'edit' else 'Set password' }}">
+            </div>
+            <div class="form-group">
+                <label>Location</label>
+                <input type="text" name="location"
+                       value="{{ volunteer.location if volunteer else '' }}"
+                       placeholder="City, State">
+            </div>
+            <div class="form-group">
+                <label>Interests <span style="color:var(--text-muted); font-weight:400;">(comma-separated)</span></label>
+                <input type="text" name="interests"
+                       value="{{ volunteer.interests_text if volunteer else '' }}"
+                       placeholder="Education, Health, Environment">
+            </div>
+            <div class="form-group">
+                <label>Skills <span style="color:var(--text-muted); font-weight:400;">(comma-separated)</span></label>
+                <input type="text" name="skills"
+                       value="{{ volunteer.skills_text if volunteer else '' }}"
+                       placeholder="Teaching, Coding, First Aid">
+            </div>
+            <div class="form-group">
+                <label>Availability</label>
+                <select name="availability"
+                        style="width:100%; padding:0.75rem 1rem; border:1.5px solid var(--border); border-radius:var(--radius-sm); font-family:var(--font-body); font-size:1rem; background:white; color:var(--text);">
+                    <option value="">Select availability</option>
+                    {% for opt in ['Weekdays', 'Weekends', 'Evenings', 'Flexible', 'Full-time'] %}
+                    <option value="{{ opt }}" {% if volunteer and volunteer.availability == opt %}selected{% endif %}>{{ opt }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary btn-large">
+                {{ 'Add Volunteer' if action == 'add' else 'Save Changes' }}
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

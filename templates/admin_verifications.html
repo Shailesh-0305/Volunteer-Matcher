@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}Pending Verifications — Admin{% endblock %}
+
+{% block content %}
+<div class="dashboard-section">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1.5rem;">
+        <h1>&#9888; Pending Verifications</h1>
+        <a href="{{ url_for('admin_dashboard') }}" class="btn">&larr; Dashboard</a>
+    </div>
+
+    <div class="recent-activity">
+        <h2>Organizations Awaiting Verification</h2>
+        {% if pending %}
+        <div class="activity-list" style="margin-top:1rem;">
+            {% for email, org in pending.items() %}
+            <div class="activity-item">
+                <div class="activity-details" style="width:100%;">
+                    <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:1rem;">
+                        <div>
+                            <h4>{{ org.name }}</h4>
+                            <p>Email: {{ org.email }}</p>
+                            <p>Type: {{ org.org_type }} | Reg No: {{ org.registration_number }}</p>
+                            <p>Submitted: {{ org.submitted_date }}</p>
+                        </div>
+                        <div style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
+                            <a href="{{ url_for('verify_organization', email=email) }}" class="btn btn-apply" style="padding:0.4rem 1rem;">&#10003; Verify</a>
+                            <a href="{{ url_for('admin_edit_org', org_id=org.id) }}" class="btn" style="padding:0.4rem 1rem; background:var(--primary); color:white; border-radius:var(--radius-sm); text-decoration:none;">Edit</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p style="margin-top:1rem;">&#10003; No pending verifications. All organizations are reviewed.</p>
+        {% endif %}
+    </div>
+
+    <div class="recent-activity" style="margin-top:2rem;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h2>All Organizations</h2>
+            <a href="{{ url_for('admin_organizations') }}" class="btn btn-apply">Manage All</a>
+        </div>
+        {% if organizations %}
+        <div class="activity-list" style="margin-top:1rem;">
+            {% for _, org in organizations.items() %}
+            <div class="activity-item">
+                <div class="activity-details" style="width:100%;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+                        <div>
+                            <h4>{{ org.name }}</h4>
+                            <p>{{ org.email }} | <span class="status-pill {{ 'approved' if org.verified else 'pending' }}">{% if org.verified %}Verified{% else %}Pending{% endif %}</span></p>
+                        </div>
+                        <a href="{{ url_for('admin_edit_org', org_id=org.id) }}" class="btn btn-apply" style="padding:0.3rem 0.8rem; font-size:0.85rem;">Edit</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p>No organizations registered yet.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

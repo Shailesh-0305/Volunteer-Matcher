@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Volunteers — Admin{% endblock %}
+
+{% block content %}
+<div class="dashboard-section">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1.5rem;">
+        <h1>&#128100; Volunteers</h1>
+        <div style="display:flex; gap:0.5rem;">
+            <a href="{{ url_for('admin_add_volunteer') }}" class="btn btn-apply">+ Add Volunteer</a>
+            <a href="{{ url_for('admin_dashboard') }}" class="btn">&larr; Dashboard</a>
+        </div>
+    </div>
+
+    <form method="GET" style="margin-bottom:1.5rem; display:flex; gap:0.5rem; flex-wrap:wrap;">
+        <input type="text" name="q" value="{{ search }}" placeholder="Search by name or email…"
+               style="flex:1; min-width:200px; padding:0.6rem 1rem; border:1.5px solid var(--border); border-radius:var(--radius-sm); font-family:var(--font-body); font-size:0.95rem; outline:none;">
+        <button type="submit" class="btn btn-apply">Search</button>
+        {% if search %}<a href="{{ url_for('admin_volunteers') }}" class="btn">Clear</a>{% endif %}
+    </form>
+
+    {% if volunteers %}
+    <div class="admin-table-wrapper">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Location</th>
+                    <th>Skills</th>
+                    <th>Availability</th>
+                    <th>Joined</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for v in volunteers %}
+                <tr>
+                    <td>{{ v.id }}</td>
+                    <td><strong>{{ v.name }}</strong></td>
+                    <td>{{ v.email }}</td>
+                    <td>{{ v.location or '—' }}</td>
+                    <td>{{ v.skills_text[:35] + '…' if v.skills_text and v.skills_text|length > 35 else (v.skills_text or '—') }}</td>
+                    <td>{{ v.availability or '—' }}</td>
+                    <td>{{ v.created_at.strftime('%b %d, %Y') }}</td>
+                    <td>
+                        <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+                            <a href="{{ url_for('admin_edit_volunteer', volunteer_id=v.id) }}"
+                               class="btn btn-apply" style="padding:0.3rem 0.7rem; font-size:0.8rem;">Edit</a>
+                            <form method="POST" action="{{ url_for('admin_delete_volunteer', volunteer_id=v.id) }}"
+                                  onsubmit="return confirm('Delete volunteer {{ v.name }}? This cannot be undone.')">
+                                <button type="submit" class="btn"
+                                        style="background:var(--danger); color:white; padding:0.3rem 0.7rem; font-size:0.8rem; border:none; border-radius:var(--radius-sm); cursor:pointer;">
+                                    Delete
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <p style="margin-top:0.75rem; color:var(--text-light); font-size:0.9rem;">{{ volunteers|length }} volunteer(s) found.</p>
+    {% else %}
+    <div class="recent-activity">
+        <p>No volunteers found{% if search %} matching "{{ search }}"{% endif %}.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

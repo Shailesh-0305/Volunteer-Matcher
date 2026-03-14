@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Organizations — Admin{% endblock %}
+
+{% block content %}
+<div class="dashboard-section">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1.5rem;">
+        <h1>&#127968; Organizations</h1>
+        <a href="{{ url_for('admin_dashboard') }}" class="btn">&larr; Dashboard</a>
+    </div>
+
+    <form method="GET" style="margin-bottom:1.5rem; display:flex; gap:0.5rem; flex-wrap:wrap;">
+        <input type="text" name="q" value="{{ search }}" placeholder="Search by name or email…"
+               style="flex:1; min-width:200px; padding:0.6rem 1rem; border:1.5px solid var(--border); border-radius:var(--radius-sm); font-family:var(--font-body); font-size:0.95rem; outline:none;">
+        <button type="submit" class="btn btn-apply">Search</button>
+        {% if search %}<a href="{{ url_for('admin_organizations') }}" class="btn">Clear</a>{% endif %}
+    </form>
+
+    {% if organizations %}
+    <div class="admin-table-wrapper">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Type</th>
+                    <th>Reg No</th>
+                    <th>Status</th>
+                    <th>Submitted</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for org in organizations %}
+                <tr>
+                    <td>{{ org.id }}</td>
+                    <td><strong>{{ org.name }}</strong></td>
+                    <td>{{ org.email }}</td>
+                    <td>{{ org.org_type or '—' }}</td>
+                    <td>{{ org.registration_number or '—' }}</td>
+                    <td>
+                        <span class="status-pill {{ 'approved' if org.verified else 'pending' }}">
+                            {{ 'Verified' if org.verified else 'Pending' }}
+                        </span>
+                    </td>
+                    <td>{{ org.submitted_date or '—' }}</td>
+                    <td>
+                        <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+                            <a href="{{ url_for('admin_edit_org', org_id=org.id) }}"
+                               class="btn btn-apply" style="padding:0.3rem 0.7rem; font-size:0.8rem;">Edit</a>
+                            <form method="POST" action="{{ url_for('admin_toggle_verify', org_id=org.id) }}">
+                                <button type="submit" class="btn"
+                                        style="background:{{ 'var(--warning)' if org.verified else 'var(--success)' }}; color:white; padding:0.3rem 0.7rem; font-size:0.8rem; border:none; border-radius:var(--radius-sm); cursor:pointer;">
+                                    {{ 'Unverify' if org.verified else 'Verify' }}
+                                </button>
+                            </form>
+                            <form method="POST" action="{{ url_for('admin_delete_org', org_id=org.id) }}"
+                                  onsubmit="return confirm('Delete organization {{ org.name }}? All their opportunities and applications will be removed. This cannot be undone.')">
+                                <button type="submit" class="btn"
+                                        style="background:var(--danger); color:white; padding:0.3rem 0.7rem; font-size:0.8rem; border:none; border-radius:var(--radius-sm); cursor:pointer;">
+                                    Delete
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <p style="margin-top:0.75rem; color:var(--text-light); font-size:0.9rem;">{{ organizations|length }} organization(s) found.</p>
+    {% else %}
+    <div class="recent-activity">
+        <p>No organizations found{% if search %} matching "{{ search }}"{% endif %}.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

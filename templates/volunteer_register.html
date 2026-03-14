@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="register-section">
+    <div class="login-container">
+        <div class="auth-icon">&#9997;</div>
+        <h1>Begin Your Journey</h1>
+        <p class="subtitle">Create your volunteer account in seconds</p>
+        
+        <form method="POST" class="register-form">
+            <div class="form-group">
+                <label for="name">Full Name</label>
+                <input type="text" id="name" name="name" required placeholder="John Doe">
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" id="email" name="email" required placeholder="you@example.com">
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required placeholder="Create a strong password">
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-large">Create Account</button>
+            
+            <p class="login-link">Already have an account? <a href="{{ url_for('volunteer_login') }}">Sign in</a></p>
+        </form>
+    </div>
+</div>
+{% endblock %}

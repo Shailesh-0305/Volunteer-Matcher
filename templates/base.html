@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}VolunMatch{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <a href="{{ url_for('index') }}" class="logo">
+                <span class="logo-icon">&#9829;</span>
+                <span class="logo-text">Volun<span class="logo-highlight">Match</span></span>
+            </a>
+            <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">
+                <span></span><span></span><span></span>
+            </button>
+            <ul class="nav-menu" id="navMenu">
+                <li><a href="{{ url_for('index') }}">Home</a></li>
+                {% if session.get('user_type') == 'volunteer' %}
+                <li><a href="{{ url_for('profile') }}">Profile</a></li>
+                <li><a href="{{ url_for('opportunities') }}">Opportunities</a></li>
+                <li><a href="{{ url_for('saved_opportunities') }}">&#128278; Saved</a></li>
+                <li><a href="{{ url_for('dashboard') }}">Dashboard</a></li>
+                <li>
+                    <a href="{{ url_for('notifications') }}" class="notif-bell-link">
+                        &#128276;
+                        {% if unread_notif_count > 0 %}
+                        <span class="notif-badge">{{ unread_notif_count }}</span>
+                        {% endif %}
+                    </a>
+                </li>
+                {% elif session.get('user_type') == 'organization' %}
+                <li><a href="{{ url_for('org_dashboard') }}">Org Dashboard</a></li>
+                <li><a href="{{ url_for('post_opportunity') }}">Post Opportunity</a></li>
+                {% elif session.get('user_type') == 'admin' %}
+                <li><a href="{{ url_for('admin_dashboard') }}">Dashboard</a></li>
+                <li><a href="{{ url_for('admin_volunteers') }}">Volunteers</a></li>
+                <li><a href="{{ url_for('admin_organizations') }}">Organizations</a></li>
+                <li><a href="{{ url_for('admin_opportunities') }}">Opportunities</a></li>
+                <li><a href="{{ url_for('admin_verifications') }}">Verifications</a></li>
+                <li><a href="{{ url_for('admin_broadcast') }}">&#128276; Broadcast</a></li>
+                {% else %}
+                <li><a href="{{ url_for('volunteer_login') }}">Volunteer</a></li>
+                <li><a href="{{ url_for('org_login') }}">Organization</a></li>
+                {% endif %}
+                <li><a href="{{ url_for('chatbot') }}">AI Mentor</a></li>
+                {% if session.get('user_type') %}
+                <li><a href="{{ url_for('logout') }}" class="nav-logout">Logout</a></li>
+                {% endif %}
+            </ul>
+        </div>
+    </nav>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="flash-messages">
+        {% for category, message in messages %}
+        <div class="flash-message {{ category }}">
+            <span class="flash-text">{{ message }}</span>
+            <button class="flash-close" onclick="this.parentElement.remove()">&times;</button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-content">
+            <div class="footer-brand">
+                <span class="logo-icon">&#9829;</span>
+                <span>VolunMatch</span>
+            </div>
+            <p class="footer-tagline">Connecting hearts with causes that matter.</p>
+            <div class="footer-links">
+                <a href="{{ url_for('index') }}">Home</a>
+                <a href="{{ url_for('chatbot') }}">AI Mentor</a>
+                <a href="{{ url_for('volunteer_login') }}">Volunteer</a>
+                <a href="{{ url_for('org_login') }}">Organization</a>
+                <a href="{{ url_for('admin_login') }}">Admin</a>
+            </div>
+            <p class="footer-copy">&copy; 2026 VolunMatch. Built with purpose.</p>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

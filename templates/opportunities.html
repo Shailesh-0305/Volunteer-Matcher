@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="opportunities-section">
+    <div class="opportunities-header">
+        <h1>Opportunities for You, {{ user_name }}</h1>
+        <p>{{ opportunities|length }} curated opportunities matching your profile</p>
+    </div>
+
+    <div class="filters-container">
+        <div class="filter-group">
+            <label>Category:</label>
+            <select id="categoryFilter" onchange="filterOpportunities()">
+                <option value="all">All Categories</option>
+                {% for category in ['Education', 'Environment', 'Health', 'Social Welfare', 'Animal Welfare', 'Technology', 'Arts and Culture', 'Sports'] %}
+                <option value="{{ category }}">{{ category }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="&#128269; Search by title or skill..." onkeyup="filterOpportunities()">
+        </div>
+    </div>
+
+    <div class="opportunities-grid" id="opportunitiesGrid">
+        {% for opp in opportunities %}
+        <div class="opportunity-card" data-category="{{ opp.category }}" data-title="{{ opp.title|lower }}" data-skills="{{ opp.skills|join(' ')|lower }}">
+            <div class="opp-header">
+                <h3>{{ opp.title }}</h3>
+                <span class="category-badge">{{ opp.category }}</span>
+            </div>
+
+            <p class="organization">{{ opp.organization }}</p>
+            <p>&#128205; {{ opp.location }}</p>
+            <p>&#128337; {{ opp.duration }}</p>
+            <p class="date">&#128197; {{ opp.date }}</p>
+            <p class="description">{{ opp.description }}</p>
+
+            <div class="skills-container">
+                {% for skill in opp.skills %}
+                <span class="skill-tag">{{ skill }}</span>
+                {% endfor %}
+            </div>
+
+            <div class="opp-footer">
+                <span class="impact">{{ opp.impact }}</span>
+                <div class="opp-actions">
+                    <button class="btn-bookmark {% if opp.id in saved_ids %}saved{% endif %}"
+                            onclick="toggleSave(this, {{ opp.id }})"
+                            title="{% if opp.id in saved_ids %}Remove bookmark{% else %}Save for later{% endif %}">
+                        {% if opp.id in saved_ids %}&#128278;{% else %}&#128278;{% endif %}
+                    </button>
+                    {% if opp.id in applied_ids %}
+                    <button class="btn btn-apply" disabled>Applied</button>
+                    {% else %}
+                    <form method="POST" action="{{ url_for('apply', opportunity_id=opp.id) }}">
+                        <button type="submit" class="btn btn-apply">Apply Now</button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div id="noResults" style="display: none; text-align: center; padding: 3rem; color: #718096;">
+        <h3>No opportunities found</h3>
+        <p>Try changing filters or search terms.</p>
+    </div>
+</div>
+
+<script>
+function filterOpportunities() {
+    const categoryFilter = document.getElementById('categoryFilter').value;
+    const searchInput = document.getElementById('searchInput').value.toLowerCase();
+    const cards = document.querySelectorAll('.opportunity-card');
+    let visibleCount = 0;
+
+    cards.forEach(card => {
+        const category = card.getAttribute('data-category');
+        const title = card.getAttribute('data-title');
+        const skills = card.getAttribute('data-skills');
+
+        const categoryMatch = categoryFilter === 'all' || category === categoryFilter;
+        const searchMatch = searchInput === '' || title.includes(searchInput) || skills.includes(searchInput);
+
+        if (categoryMatch && searchMatch) {
+            card.style.display = 'block';
+            visibleCount += 1;
+        } else {
+            card.style.display = 'none';
+        }
+    });
+
+    document.getElementById('noResults').style.display = visibleCount === 0 ? 'block' : 'none';
+}
+
+function toggleSave(btn, oppId) {
+    fetch('/save-opportunity/' + oppId, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest'}
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.status === 'saved') {
+            btn.classList.add('saved');
+            btn.title = 'Remove bookmark';
+        } else {
+            btn.classList.remove('saved');
+            btn.title = 'Save for later';
+        }
+    })
+    .catch(() => {});
+}
+</script>
+{% endblock %}

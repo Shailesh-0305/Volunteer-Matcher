@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Saved Opportunities – VolunMatch{% endblock %}
+
+{% block content %}
+<div class="opportunities-section">
+    <div class="opportunities-header">
+        <h1>&#128278; Saved Opportunities</h1>
+        <p>{{ opportunities|length }} saved opportunity{{ 'ies' if opportunities|length != 1 else '' }}</p>
+    </div>
+
+    {% if opportunities %}
+    <div class="opportunities-grid">
+        {% for opp in opportunities %}
+        <div class="opportunity-card">
+            <div class="opp-header">
+                <h3>{{ opp.title }}</h3>
+                <span class="category-badge">{{ opp.category }}</span>
+            </div>
+            <p class="organization">{{ opp.organization }}</p>
+            <p>&#128205; {{ opp.location }}</p>
+            <p>&#128337; {{ opp.duration }}</p>
+            <p class="date">&#128197; {{ opp.date }}</p>
+            <p class="description">{{ opp.description }}</p>
+            <div class="skills-container">
+                {% for skill in opp.skills %}
+                <span class="skill-tag">{{ skill }}</span>
+                {% endfor %}
+            </div>
+            <div class="opp-footer">
+                <span class="impact">{{ opp.impact }}</span>
+                <div class="opp-actions">
+                    <button class="btn-bookmark saved"
+                            onclick="toggleSave(this, {{ opp.id }})"
+                            title="Remove bookmark">&#128278;</button>
+                    <form method="POST" action="{{ url_for('apply', opportunity_id=opp.id) }}">
+                        <button type="submit" class="btn btn-apply">Apply Now</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="notif-empty">
+        <div class="notif-empty-icon">&#128278;</div>
+        <h3>No saved opportunities</h3>
+        <p>Browse opportunities and click the bookmark icon to save them for later.</p>
+        <a href="{{ url_for('opportunities') }}" class="btn btn-primary">Browse Opportunities</a>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+function toggleSave(btn, oppId) {
+    fetch('/save-opportunity/' + oppId, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest'}
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.status === 'unsaved') {
+            // Remove the whole card on unsave
+            const card = btn.closest('.opportunity-card');
+            if (card) card.remove();
+        }
+    })
+    .catch(() => {});
+}
+</script>
+{% endblock %}

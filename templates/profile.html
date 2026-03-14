@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="profile-section">
+    <div class="profile-container">
+        <div class="auth-icon">&#128100;</div>
+        <h1>Your Volunteer Profile</h1>
+        <p class="subtitle">The more we know about you, the better we can match you with causes you'll love.</p>
+
+        <form method="POST" class="profile-form">
+            <div class="form-group">
+                <label for="name">Full Name</label>
+                <input type="text" id="name" name="name" required value="{{ volunteer.get('name', session.get('name', '')) }}">
+            </div>
+
+            <div class="form-group">
+                <label for="location">Location</label>
+                <input type="text" id="location" name="location" required value="{{ volunteer.get('location', session.get('location', '')) }}">
+            </div>
+
+            <div class="form-group">
+                <label>Areas of Interest</label>
+                <div class="checkbox-group">
+                    {% set selected_interests = volunteer.get('interests', session.get('interests', [])) %}
+                    {% for category in ['Education', 'Environment', 'Health', 'Social Welfare', 'Animal Welfare', 'Technology', 'Arts and Culture', 'Sports'] %}
+                    <label>
+                        <input type="checkbox" name="interests" value="{{ category }}" {% if category in selected_interests %}checked{% endif %}>
+                        {{ category }}
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Your Skills</label>
+                <div class="checkbox-group">
+                    {% set selected_skills = volunteer.get('skills', session.get('skills', [])) %}
+                    {% for skill in ['Teaching', 'Communication', 'Technology', 'Organization', 'Physical Work', 'Healthcare Knowledge', 'Empathy', 'Leadership', 'Patience', 'Creativity'] %}
+                    <label>
+                        <input type="checkbox" name="skills" value="{{ skill }}" {% if skill in selected_skills %}checked{% endif %}>
+                        {{ skill }}
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="availability">Weekly Availability</label>
+                <select id="availability" name="availability">
+                    {% set selected_availability = volunteer.get('availability', session.get('availability', '1-2')) %}
+                    <option value="1-2" {% if selected_availability == '1-2' %}selected{% endif %}>1-2 hours</option>
+                    <option value="3-5" {% if selected_availability == '3-5' %}selected{% endif %}>3-5 hours</option>
+                    <option value="6-10" {% if selected_availability == '6-10' %}selected{% endif %}>6-10 hours</option>
+                    <option value="10+" {% if selected_availability == '10+' %}selected{% endif %}>10+ hours</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Save Profile and Get Matches</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

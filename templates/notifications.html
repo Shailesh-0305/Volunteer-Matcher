@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Notifications – VolunMatch{% endblock %}
+
+{% block content %}
+<div class="notif-page">
+    <div class="notif-page-header">
+        <h1>&#128276; Notifications</h1>
+        <p>{{ notifications|length }} notification{{ 's' if notifications|length != 1 else '' }}</p>
+    </div>
+
+    {% if notifications %}
+    <div class="notif-list">
+        {% for n in notifications %}
+        <div class="notif-item notif-{{ n.type }} {% if n.is_read %}read{% else %}unread{% endif %}">
+            <div class="notif-icon">
+                {% if n.type == 'success' %}&#9989;
+                {% elif n.type == 'warning' %}&#10060;
+                {% else %}&#128161;
+                {% endif %}
+            </div>
+            <div class="notif-body">
+                <p class="notif-message">{{ n.message }}</p>
+                <span class="notif-time">{{ n.created_at.strftime('%b %d, %Y %I:%M %p') }}</span>
+            </div>
+            {% if not n.is_read %}
+            <span class="notif-dot"></span>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="notif-empty">
+        <div class="notif-empty-icon">&#128276;</div>
+        <h3>No notifications yet</h3>
+        <p>You'll be notified when opportunities match your profile or your application status changes.</p>
+        <a href="{{ url_for('opportunities') }}" class="btn btn-primary">Browse Opportunities</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

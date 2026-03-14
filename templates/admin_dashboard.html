@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard — VolunMatch{% endblock %}
+
+{% block content %}
+<div class="dashboard-section">
+    <h1>&#128272; Admin Dashboard</h1>
+    <p style="color:var(--text-light); margin-bottom:2rem;">Platform overview and management centre</p>
+
+    <div class="stats-cards">
+        <div class="stat-card">
+            <h3>{{ stats.volunteers }}</h3>
+            <p>Volunteers</p>
+        </div>
+        <div class="stat-card">
+            <h3>{{ stats.organizations }}</h3>
+            <p>Organizations</p>
+        </div>
+        <div class="stat-card">
+            <h3>{{ stats.verified_orgs }}</h3>
+            <p>Verified Orgs</p>
+        </div>
+        <div class="stat-card" style="background:var(--warning-light);">
+            <h3 style="color:var(--warning);">{{ stats.pending_orgs }}</h3>
+            <p>Pending Verifications</p>
+        </div>
+        <div class="stat-card">
+            <h3>{{ stats.opportunities }}</h3>
+            <p>Opportunities</p>
+        </div>
+        <div class="stat-card">
+            <h3>{{ stats.applications }}</h3>
+            <p>Applications</p>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="recent-activity" style="margin-top:2rem;">
+        <h2>Quick Actions</h2>
+        <div style="display:flex; flex-wrap:wrap; gap:1rem; margin-top:1rem;">
+            <a href="{{ url_for('admin_volunteers') }}" class="btn btn-apply">&#128100; Manage Volunteers</a>
+            <a href="{{ url_for('admin_organizations') }}" class="btn btn-apply">&#127968; Manage Organizations</a>
+            <a href="{{ url_for('admin_opportunities') }}" class="btn btn-apply">&#128203; Manage Opportunities</a>
+            <a href="{{ url_for('admin_verifications') }}" class="btn btn-apply" style="background:var(--warning); color:white;">
+                &#9888; Pending Verifications ({{ stats.pending_orgs }})
+            </a>
+        </div>
+    </div>
+
+    <!-- Platform Stats -->
+    <div class="recent-activity" style="margin-top:2rem;">
+        <h2>Application Stats</h2>
+        <div class="stats-cards" style="margin-top:1rem;">
+            <div class="stat-card" style="background:var(--success-light);">
+                <h3 style="color:var(--success);">{{ stats.approved_apps }}</h3>
+                <p>Approved</p>
+            </div>
+            <div class="stat-card" style="background:var(--warning-light);">
+                <h3 style="color:var(--warning);">{{ stats.pending_apps }}</h3>
+                <p>Pending</p>
+            </div>
+            <div class="stat-card">
+                <h3>{{ stats.applications - stats.approved_apps - stats.pending_apps }}</h3>
+                <p>Rejected</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Volunteers -->
+    <div class="recent-activity" style="margin-top:2rem;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h2>Recent Volunteers</h2>
+            <a href="{{ url_for('admin_volunteers') }}" class="btn btn-apply">View All</a>
+        </div>
+        {% if recent_volunteers %}
+        <div class="activity-list" style="margin-top:1rem;">
+            {% for v in recent_volunteers %}
+            <div class="activity-item">
+                <div class="activity-details" style="width:100%;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+                        <div>
+                            <h4>{{ v.name }}</h4>
+                            <p>{{ v.email }}{% if v.location %} &bull; {{ v.location }}{% endif %} &bull; Joined: {{ v.created_at.strftime('%b %d, %Y') }}</p>
+                        </div>
+                        <a href="{{ url_for('admin_edit_volunteer', volunteer_id=v.id) }}" class="btn btn-apply" style="padding:0.3rem 0.8rem; font-size:0.82rem;">Edit</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p style="margin-top:1rem;">No volunteers registered yet.</p>
+        {% endif %}
+    </div>
+
+    <!-- Recent Organizations -->
+    <div class="recent-activity" style="margin-top:2rem;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h2>Recent Organizations</h2>
+            <a href="{{ url_for('admin_organizations') }}" class="btn btn-apply">View All</a>
+        </div>
+        {% if recent_orgs %}
+        <div class="activity-list" style="margin-top:1rem;">
+            {% for org in recent_orgs %}
+            <div class="activity-item">
+                <div class="activity-details" style="width:100%;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+                        <div>
+                            <h4>{{ org.name }} <span class="status-pill {{ 'approved' if org.verified else 'pending' }}">{{ 'Verified' if org.verified else 'Pending' }}</span></h4>
+                            <p>{{ org.email }}{% if org.org_type %} &bull; {{ org.org_type }}{% endif %}</p>
+                        </div>
+                        <a href="{{ url_for('admin_edit_org', org_id=org.id) }}" class="btn btn-apply" style="padding:0.3rem 0.8rem; font-size:0.82rem;">Edit</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p style="margin-top:1rem;">No organizations registered yet.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

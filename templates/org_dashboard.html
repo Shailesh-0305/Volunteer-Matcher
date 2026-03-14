@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="dashboard-section">
+    <h1>{{ org.get('name', 'Organization') }} Dashboard</h1>
+
+    <div class="stats-cards">
+        <div class="stat-card">
+            <h3>{{ stats.total_volunteers }}</h3>
+            <p>Total Volunteers</p>
+        </div>
+        <div class="stat-card">
+            <h3>{{ stats.active_events }}</h3>
+            <p>Active Opportunities</p>
+        </div>
+        <div class="stat-card">
+            <h3>{{ stats.applications }}</h3>
+            <p>Total Applications</p>
+        </div>
+        <div class="stat-card">
+            <h3>{{ stats.pending_applications }}</h3>
+            <p>Pending Applications</p>
+        </div>
+    </div>
+
+    <div class="recent-activity">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h2>Your Opportunities</h2>
+            <a class="btn btn-apply" href="{{ url_for('post_opportunity') }}">Post New</a>
+        </div>
+        {% if opportunities %}
+        <div class="activity-list">
+            {% for opp in opportunities %}
+            <div class="activity-item">
+                <div class="activity-details">
+                    <h4>{{ opp.title }}</h4>
+                    <p>{{ opp.category }} | {{ opp.location }} | {{ opp.date }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p>No opportunities posted yet.</p>
+        {% endif %}
+    </div>
+
+    <div class="recent-activity" style="margin-top:2rem;">
+        <h2>Applications</h2>
+        {% if applications %}
+        <div class="activity-list">
+            {% for app in applications %}
+            <div class="activity-item">
+                <div class="activity-details" style="width:100%;">
+                    <h4>{{ app.opportunity_title }}</h4>
+                    <p>Volunteer: {{ app.volunteer_name }} ({{ app.volunteer_email }})</p>
+                    <p>Status: <span class="status-pill {{ app.status_class }}">{{ app.status }}</span></p>
+                    {% if app.status == 'Pending' %}
+                    <div style="display:flex; gap:0.5rem; margin-top:0.5rem;">
+                        <form method="POST" action="{{ url_for('update_application', application_id=app.id, action='approve') }}">
+                            <button class="btn btn-apply" type="submit">Approve</button>
+                        </form>
+                        <form method="POST" action="{{ url_for('update_application', application_id=app.id, action='reject') }}">
+                            <button class="btn" style="background:#f56565; color:white;" type="submit">Reject</button>
+                        </form>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p>No applications received yet.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

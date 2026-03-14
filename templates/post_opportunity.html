@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="register-section">
+    <div class="register-container">
+        <div class="auth-icon">&#128221;</div>
+        <h1>Post a New Opportunity</h1>
+        <p class="subtitle">Create a listing and connect with volunteers ready to make a difference.</p>
+
+        <form method="POST" class="register-form">
+            <div class="form-group">
+                <label for="title">Title *</label>
+                <input type="text" id="title" name="title" required>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="category">Category *</label>
+                    <select id="category" name="category" required>
+                        <option value="">Select</option>
+                        <option>Education</option>
+                        <option>Environment</option>
+                        <option>Health</option>
+                        <option>Social Welfare</option>
+                        <option>Animal Welfare</option>
+                        <option>Technology</option>
+                        <option>Arts and Culture</option>
+                        <option>Sports</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="location">Location *</label>
+                    <input type="text" id="location" name="location" required>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="duration">Duration *</label>
+                    <input type="text" id="duration" name="duration" required placeholder="e.g. 3 hours/week">
+                </div>
+                <div class="form-group">
+                    <label for="date">Date</label>
+                    <input type="text" id="date" name="date" placeholder="e.g. Ongoing or Mar 12, 2026">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="skills">Skills (comma separated)</label>
+                <input type="text" id="skills" name="skills" placeholder="Communication, Teaching, Teamwork">
+            </div>
+
+            <div class="form-group">
+                <label for="impact">Expected Impact</label>
+                <input type="text" id="impact" name="impact" placeholder="e.g. 100+ people reached">
+            </div>
+
+            <div class="form-group">
+                <label for="description">Description *</label>
+                <textarea id="description" name="description" rows="4" required></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-large">Post Opportunity</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
